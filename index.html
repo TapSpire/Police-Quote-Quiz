@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Quote Challenge</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #282c34;
+            color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background-color: #444;
+            padding: 30px;
+            border-radius: 8px;
+            width: 300px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .quote {
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-style: italic;
+            color: #c0c0c0;
+        }
+
+        .btn {
+            background-color: #1e90ff;
+            color: white;
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #4682b4;
+        }
+
+        .score {
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+        .end-message {
+            font-size: 20px;
+            color: #ff6347;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Officer Quote Challenge</h1>
+    <div id="quote" class="quote">"You have the right to remain silent..."</div>
+    <button id="correct" class="btn">Correct</button>
+    <button id="incorrect" class="btn">Incorrect</button>
+    <div id="score" class="score">Score: 0</div>
+    <div id="endMessage" class="end-message"></div>
+</div>
+
+<script>
+    // Game Data: Officer quotes, some are correct, others are incorrect
+const quotes = [
+    { text: "You have the right to remain silent...", isCorrect: true },
+    { text: "You have the right to an attorney, if you can afford one.", isCorrect: true },
+    { text: "Anything you say can and will be used against you in a court of law.", isCorrect: true },
+    { text: "You must inform the accused of their right to remain silent.", isCorrect: false }, // Incorrect quote
+    { text: "You are free to leave at any time.", isCorrect: false }, // Incorrect quote
+    { text: "Do you wish to waive your rights?", isCorrect: true },
+    { text: "You have the right to remain silent. Anything you say can be ignored.", isCorrect: false }, // Incorrect quote
+    { text: "GIVE ME YOUR ARM, NOW!!!!!.", isCorrect: true },
+    { text: "Do you have anything in your pocket (knives, needles, anything) that could injure us while I search you", isCorrect: true },
+    { text: "I will tie you up to a tree if you do not turn around and place your hands behind your back", isCorrect: false },
+    { text: "You are under arrest and you are going to jail!", isCorrect: true },
+    { text: "Do me a favor, step outside for me with your legs spread out", isCorrect: true },
+    { text: "YOU ARE UNDER F***** ARREST!!!", isCorrect: false },
+    { text: "Shut up and place your hands behind your back! Place your hands behind your back! PLACE-YOUR-HANDS-BEHIND-YOUR-BACK, NOW!!!", isCorrect: true },
+    { text: "We do not have a warrant, but I need to search your car. If you obstruct, you will be placed under arrest", isCorrect: false },
+    { text: "Have you ever been arrested before?", isCorrect: true },
+    { text: "If you can't afford an attorney, one will be assigned to you.", isCorrect: true },
+    // New quotes:
+    { text: "You have the right to a fair trial.", isCorrect: true },
+    { text: "I’m warning you, I will shoot if you don’t cooperate.", isCorrect: false },
+    { text: "You can remain silent, but I’ll still ask you questions.", isCorrect: false },
+    { text: "You have the right to remain silent, but only for a few minutes.", isCorrect: false },
+    { text: "If you can't afford an attorney, you will be given a public defender.", isCorrect: true },
+    { text: "We need to question you without informing you of your rights.", isCorrect: false },
+    { text: "You do not have the right to remain silent if you're innocent.", isCorrect: false },
+    { text: "Anything you say can and will be used against you, so it’s best not to speak.", isCorrect: true },
+    { text: "You’re not under arrest, but I still need to pat you down.", isCorrect: false },
+    { text: "Do you understand the rights I’ve just read to you?", isCorrect: true },
+    { text: "Do you understand that you're not required to answer any questions?", isCorrect: true },
+    { text: "If you don’t cooperate, I’ll arrest you for resisting.", isCorrect: false },
+    { text: "I'm taking you to jail now, whether you like it or not!", isCorrect: false },
+    { text: "You have the right to remain silent unless you're asked a direct question.", isCorrect: false },
+    { text: "I will call an attorney for you once we’re done here.", isCorrect: true },
+    { text: "You must remain silent until your lawyer arrives.", isCorrect: false },
+    { text: "Drop the knife!!! Drop the knife !!! Drop the knife your you will be tased!!.", isCorrect: true },
+    { text: "Shots fired!!!! Shots fired!!! (Suspect uses lethal means)", isCorrect: true },
+    { text: "You’re not allowed to talk to anyone about your case, not even your lawyer.", isCorrect: false }
+];
+
+
+    let currentQuoteIndex = 0;
+    let score = 0;
+
+    const quoteElement = document.getElementById("quote");
+    const scoreElement = document.getElementById("score");
+    const endMessageElement = document.getElementById("endMessage");
+    
+    // Function to load the next quote
+    function loadNextQuote() {
+        if (currentQuoteIndex < quotes.length) {
+            quoteElement.textContent = quotes[currentQuoteIndex].text;
+        } else {
+            endGame();
+        }
+    }
+
+    // Check if the user's guess is correct
+    function checkAnswer(isCorrectAnswer) {
+        const currentQuote = quotes[currentQuoteIndex];
+        if ((isCorrectAnswer && currentQuote.isCorrect) || (!isCorrectAnswer && !currentQuote.isCorrect)) {
+            score++;
+        } else {
+            score = Math.max(score - 1, 0); // Deduct a point for incorrect guess
+        }
+        scoreElement.textContent = `Score: ${score}`;
+        currentQuoteIndex++;
+        loadNextQuote();
+    }
+
+    // End the game
+    function endGame() {
+        quoteElement.textContent = "Game Over!";
+        endMessageElement.textContent = `Your final score is ${score}. Well played!`;
+        document.getElementById("correct").disabled = true;
+        document.getElementById("incorrect").disabled = true;
+    }
+
+    // Event listeners for the "Correct" and "Incorrect" buttons
+    document.getElementById("correct").addEventListener("click", function() {
+        checkAnswer(true);
+    });
+
+    document.getElementById("incorrect").addEventListener("click", function() {
+        checkAnswer(false);
+    });
+
+    // Initialize the game
+    loadNextQuote();
+</script>
+
+</body>
+</html>
